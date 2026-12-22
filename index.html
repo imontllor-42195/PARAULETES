@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PARAULETES — Paraules en català de tota la vida</title>
+  <style>
+    /* =========================================================================
+       Tokens de disseny i estils base (Estètica neta i suau, mòbil primer)
+       ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --correct-bg: #86efac;
+      --correct-border: #4ade80;
+      --correct-ink: #14532d;
+
+      --present-bg: #fde68a;
+      --present-border: #fbbf24;
+      --present-ink: #78350f;
+
+      --absent-bg: #e2e8f0;
+      --absent-border: #cbd5e1;
+      --absent-ink: #475569;
+
+      --pin-bg: #f0f9ff;
+      --pin-border: #0284c7;
+      --pin-ink: #0369a1;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Capçalera */
+    header {
+      width: 100%;
+      max-width: 720px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(18px, 4.8vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Botons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      font-size: 16px;
+    }
+    .btn.active-pin {
+      background: var(--pin-bg);
+      color: var(--pin-ink);
+      border-color: var(--pin-border);
+    }
+
+    /* Barra de progrés persistent X / Y */
+    .status-bar {
+      width: 100%;
+      max-width: 720px;
+      padding: 8px 14px 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-progress {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .pill-retry {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .dot-green { background: #22c55e; }
+    .dot-sky { background: #0284c7; }
+
+    /* Zona principal del taulell */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .board-toolbar {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    #game-board {
+      width: 100%;
+      max-width: 340px;
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .board-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(22px, 6.5vw, 28px);
+      font-weight: 800;
+      user-select: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tile.filled { border-color: var(--border-strong); }
+    .tile.cursor {
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25);
+    }
+    .tile.pinned {
+      border-style: dashed;
+      border-color: var(--pin-border);
+      background: var(--pin-bg);
+      color: var(--pin-ink);
+    }
+    .tile-pin-badge {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 9px;
+      line-height: 1;
+      display: none;
+    }
+    .tile.pinned .tile-pin-badge { display: block; }
+
+    .tile.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-ink);
+    }
+    .tile.present {
+      background: var(--present-bg);
+      border-color: var(--present-border);
+      color: var(--present-ink);
+    }
+    .tile.absent {
+      background: var(--absent-bg);
+      border-color: var(--absent-border);
+      color: var(--absent-ink);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    .anim-pop { animation: pop 0.14s ease-out; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-shake { animation: shake 0.34s ease-in-out; }
+
+    /* Teclat en pantalla */
+    footer {
+      width: 100%;
+      max-width: 640px;
+      padding: 4px 8px 14px;
+    }
+
+    #keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .key-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .key {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .key:active { transform: scale(0.95); }
+    .key.wide { flex: 1.55; font-size: 11px; }
+    .key.enter {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .key.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-ink);
+    }
+    .key.present {
+      background: var(--present-bg);
+      border-color: var(--present-border);
+      color: var(--present-ink);
+    }
+    .key.absent {
+      background: var(--absent-bg);
+      border-color: var(--absent-border);
+      color: var(--absent-ink);
+    }
+
+    /* Toast */
+    #toast-wrap {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.36);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .info-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    .word-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .badge-retry {
+      display: none;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .badge-retry.visible { display: inline-block; }
+
+    /* Formularis dins modals */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--ink);
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-row > .btn, .btn-row > label.btn { flex: 1; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: #be123c;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    /* Rànquing */
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .rank-table th, .rank-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rank-table th {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+    .rank-table tr.me td {
+      background: #f0f9ff;
+      font-weight: 700;
+    }
+
+    @media (max-width: 420px) {
+      .btn-label-desktop { display: none; }
+      .key { height: 42px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="btn-help" class="btn btn-icon" type="button" title="Com jugar" aria-label="Com jugar">?</button>
+
+    <div class="brand">
+      <h1>PARAULETES</h1>
+      <p>Paraules en català de tota la vida</p>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-ranking" class="btn btn-soft" type="button" title="Rànquing privat">
+        <span aria-hidden="true">🏆</span><span class="btn-label-desktop">Rànquing</span>
+      </button>
+      <button id="btn-nouns" class="btn" type="button" title="Carregar paraules_5.txt">
+        <span aria-hidden="true">📄</span><span class="btn-label-desktop">Llista</span>
+      </button>
+      <button id="btn-new-game" class="btn btn-primary" type="button" title="Nova partida">
+        <span aria-hidden="true">↻</span><span class="btn-label-desktop">Nova partida</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <div class="status-group">
+      <span id="discovered-pill" class="pill pill-progress" title="Paraules de 5 lletres encertades / total carregades">0 / 0</span>
+      <span id="pool-label" class="pill"><span class="dot dot-green"></span>Base · 5 lletres</span>
+      <span id="retry-pill" class="pill pill-retry" style="display:none;">Repesca</span>
+    </div>
+    <div class="status-group">
+      <span id="hits-pill" class="pill">Encertades: 0 (avui 0)</span>
+      <span id="group-pill" class="pill"><span class="dot dot-sky"></span>AMICS</span>
+    </div>
+  </div>
+
+  <div id="toast-wrap" aria-live="polite"></div>
+
+  <main>
+    <div class="board-toolbar">
+      <span>Toca una casella · Fixa vocals o consonants</span>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-pin-mode" class="btn" type="button" style="padding:5px 9px;font-size:11px;">Fixar</button>
+        <button id="btn-clear-pins" class="btn" type="button" style="padding:5px 9px;font-size:11px;display:none;">Netejar</button>
+      </div>
+    </div>
+
+    <div id="game-board" aria-label="Tauler de joc de 5 lletres"></div>
+  </main>
+
+  <footer>
+    <div id="keyboard" aria-label="Teclat català en pantalla"></div>
+  </footer>
+
+  <!-- Modal Resultat i Significat -->
+  <div id="result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="res-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="res-title">Enhorabona!</h2>
+        <button class="btn btn-icon" data-close="result-modal" type="button" aria-label="Tancar">✕</button>
+      </div>
+      <p id="res-subtitle" style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);"></p>
+
+      <div class="info-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--ink-muted);">Paraula</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="res-retry-badge" class="badge-retry">Repesca</span>
+            <span id="res-word" class="word-tag"></span>
+          </div>
+        </div>
+        <p id="res-def" style="margin:0 0 10px;font-size:14px;line-height:1.45;"></p>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <a id="btn-diec" class="btn btn-soft" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Cerca al DIEC</a>
+          <a id="btn-optimot" class="btn btn-soft" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Optimot</a>
+        </div>
+        <div class="info-row">
+          <span id="res-progress">Progrés: 0 / 0</span>
+          <span id="res-hits">Encertades: 0</span>
+          <span id="res-pending">Pendents: 0</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-share" class="btn btn-soft" type="button">Compartir resultat</button>
+        <button id="btn-play-again" class="btn btn-primary" type="button">Nova partida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Diccionari (Estricte 5 lletres) -->
+  <div id="nouns-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nouns-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="nouns-title">Llista de 5 lletres</h2>
+        <button class="btn btn-icon" data-close="nouns-modal" type="button" aria-label="Tancar">✕</button>
+      </div>
+
+      <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);line-height:1.45;">
+        Carrega <strong>paraules_5.txt</strong> (o qualsevol <code>.txt</code>). L'app filtrarà automàticament les paraules úniques de <strong>5 lletres</strong>. Si una línia inclou definició separada per <code>;</code>, <code>:</code>, tabulador o <code>|</code>, es mostrarà en acabar.
+      </p>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <label class="btn btn-primary" style="cursor:pointer;">
+          <span>Pujar fitxer .txt</span>
+          <input id="nouns-file" type="file" accept=".txt,.csv,text/plain" style="display:none;">
+        </label>
+        <button id="btn-reset-nouns" class="btn btn-soft" type="button">Usar llista base</button>
+      </div>
+
+      <div class="info-box">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+          <span>Progrés total (5 lletres)</span>
+          <span id="nouns-ratio">0 / 0</span>
+        </div>
+        <div class="info-row">
+          <span id="nouns-hits">Encertades: 0</span>
+          <span id="nouns-pending">Repesca pendent: 0</span>
+        </div>
+        <div style="margin-top:8px;">
+          <button id="btn-reset-stats" class="link-btn" type="button">Reiniciar estadístiques i repesca</button>
+        </div>
+      </div>
+
+      <button class="btn btn-soft" style="width:100%;" data-close="nouns-modal" type="button">Tancar</button>
+    </div>
+  </div>
+
+  <!-- Modal Rànquing Privat (Local-first) -->
+  <div id="ranking-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rank-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="rank-title">Rànquing privat</h2>
+        <button class="btn btn-icon" data-close="ranking-modal" type="button" aria-label="Tancar">✕</button>
+      </div>
+
+      <p style="margin:0 0 12px;font-size:12px;color:var(--ink-muted);line-height:1.45;">
+        Dades locals al dispositiu, sense servidors ni errors externs. Comparteix l'enllaç del grup o fusiona puntuacions amb Exportar/Importar JSON o codi de text.
+      </p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="rank-group">Codi del grup</label>
+          <input id="rank-group" type="text" maxlength="24" placeholder="AMICS">
+        </div>
+        <div class="field">
+          <label for="rank-name">El teu nom</label>
+          <input id="rank-name" type="text" maxlength="24" placeholder="Participant">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="rank-pin">PIN opcional del grup</label>
+        <input id="rank-pin" type="password" maxlength="16" placeholder="••••">
+      </div>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button id="btn-save-profile" class="btn btn-primary" type="button">Guardar perfil</button>
+        <button id="btn-copy-invite" class="btn btn-soft" type="button">Copiar enllaç (?grup=)</button>
+      </div>
+
+      <div class="info-box" style="padding:12px;">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--ink-muted);margin-bottom:4px;">Classificació del grup</div>
+        <table class="rank-table" aria-label="Taula de rànquing privat">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nom</th>
+              <th>Encerts</th>
+              <th>Ratxa</th>
+              <th>Partides</th>
+            </tr>
+          </thead>
+          <tbody id="rank-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button id="btn-export-json" class="btn" type="button">Exportar JSON</button>
+        <label class="btn" style="cursor:pointer;">
+          <span>Importar JSON</span>
+          <input id="rank-import-file" type="file" accept=".json,application/json" style="display:none;">
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="rank-code">Codi de text (copiar / enganxar per fusionar)</label>
+        <textarea id="rank-code" rows="2" placeholder="Enganxa aquí el codi compartit d'un altre participant..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="btn-copy-code" class="btn btn-soft" type="button">Copiar el meu codi</button>
+        <button id="btn-merge-code" class="btn btn-primary" type="button">Fusionar codi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Com jugar -->
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="help-title">Com jugar a PARAULETES</h2>
+        <button class="btn btn-icon" data-close="help-modal" type="button" aria-label="Tancar">✕</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:var(--ink-muted);line-height:1.5;">
+        Endevina la paraula catalana de <strong>5 lletres</strong> en 6 intents. Pots jugar partides il·limitades al dia. Les paraules que falles entren a la repesca aleatòria.
+      </p>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:13px;color:var(--ink-muted);line-height:1.6;">
+        <li><strong>Verd suau:</strong> lletra correcta al seu lloc.</li>
+        <li><strong>Groc suau:</strong> lletra present en una altra posició.</li>
+        <li><strong>Gris suau:</strong> lletra no present.</li>
+        <li><strong>Caselles fixades:</strong> toca una casella i activa <em>Fixar</em> (o mantén-la premuda) per marcar vocals, consonants o lletres mentre penses.</li>
+      </ul>
+      <button class="btn btn-primary" style="width:100%;" data-close="help-modal" type="button">Entesos!</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         Constants i llista base de substantius catalans de 5 lletres (estricte)
+         ======================================================================= */
+      const COLS = 5;
+      const ROWS = 6;
+
+      const KEY_CUSTOM = 'PARAULETES_CUSTOM_5_V1';
+      const KEY_DISCOVERED = 'PARAULETES_DISCOVERED_V1';
+      const KEY_RETRY = 'PARAULETES_RETRY_V1';
+      const KEY_HITS = 'PARAULETES_HITS_V1';
+      const KEY_RANK = 'PARAULETES_RANKING_V1';
+      const KEY_PROFILE = 'PARAULETES_PROFILE_V1';
+
+      const BASE_WORDS = [
+        { word: 'TAULA', def: 'Moble format per un tauler horitzontal sostingut per potes.' },
+        { word: 'PORTA', def: 'Obertura amb full mòbil per entrar i sortir d\'un espai.' },
+        { word: 'PARET', def: 'Construcció vertical que separa o tanca un espai.' },
+        { word: 'COTXE', def: 'Vehicle automòbil de quatre rodes per transportar persones.' },
+        { word: 'PLATA', def: 'Metall preciós de color blanc brillant.' },
+        { word: 'FUSTA', def: 'Material sòlid que forma el tronc i les branques dels arbres.' },
+        { word: 'PEDRA', def: 'Matèria mineral dura i sòlida.' },
+        { word: 'ARBRE', def: 'Planta perenne de tronc llenyós que es ramifica a certa alçada.' },
+        { word: 'FLORS', def: 'Òrgans reproductors de les plantes, sovint acolorits i olorosos.' },
+        { word: 'LLUNA', def: 'Satèl·lit natural de la Terra.' },
+        { word: 'ESTEL', def: 'Astre lluminós que brilla amb llum pròpia al cel.' },
+        { word: 'BARCA', def: 'Embarcació petita moguda a rems, a vela o a motor.' },
+        { word: 'AIGUA', def: 'Líquid transparent, incolor i inodor, essencial per a la vida.' },
+        { word: 'ARENA', def: 'Conjunt de grans petits de roca a platges i deserts.' },
+        { word: 'AROMA', def: 'Olor agradable i suau que desprèn una planta o un menjar.' },
+        { word: 'ARROS', def: 'Cereal molt conreat en zones humides, base de plats tradicionals.' },
+        { word: 'BALCO', def: 'Plataforma que sobresurt de la façana amb barana.' },
+        { word: 'BOIRA', def: 'Núvol baix que redueix la visibilitat.' },
+        { word: 'BRASA', def: 'Tros de llenya o carbó encès sense flama.' },
+        { word: 'CABRA', def: 'Mamífer remugant de banyes corbades.' },
+        { word: 'CAIXA', def: 'Recipient rectangular per guardar o transportar objectes.' },
+        { word: 'CALMA', def: 'Estat de tranquil·litat i absència d\'agitació.' },
+        { word: 'CARTA', def: 'Escrit dirigit a una persona per correu o en mà.' },
+        { word: 'CLIMA', def: 'Conjunt de condicions atmosfèriques pròpies d\'una regió.' },
+        { word: 'CUINA', def: 'Espai per preparar els aliments o art de cuinar.' },
+        { word: 'DANSA', def: 'Art d\'expressar-se amb moviments al ritme de la música.' },
+        { word: 'ESTIU', def: 'Estació més càlida de l\'any.' },
+        { word: 'FESTA', def: 'Celebració alegre d\'una tradició o esdeveniment.' },
+        { word: 'FLAMA', def: 'Part lluminosa i gasosa d\'un foc.' },
+        { word: 'FORCA', def: 'Capacitat física o moral per fer un esforç.' },
+        { word: 'GELAT', def: 'Postres fredes i cremoses.' },
+        { word: 'GORRA', def: 'Peça per cobrir el cap, sovint amb visera.' },
+        { word: 'HERBA', def: 'Planta petita de tija tova i verda.' },
+        { word: 'JARDI', def: 'Terreny amb flors i plantes ornamentals.' },
+        { word: 'MAREA', def: 'Moviment periòdic de pujada i baixada del mar.' },
+        { word: 'NUVOL', def: 'Massa visible de gotetes o cristalls de gel a l\'atmosfera.' },
+        { word: 'ONADA', def: 'Moviment ondulatori de la superfície del mar.' },
+        { word: 'PAPER', def: 'Làmina fina per escriure o embolicar.' },
+        { word: 'PLOMA', def: 'Peça lleugera que cobreix el cos dels ocells.' },
+        { word: 'PLUJA', def: 'Precipitació d\'aigua en forma de gotes.' },
+        { word: 'POEMA', def: 'Composició literària escrita en vers.' },
+        { word: 'PRUNA', def: 'Fruit dolç de la prunera amb pinyol.' },
+        { word: 'ROURE', def: 'Arbre de fulla caduca i fusta molt dura.' },
+        { word: 'SERRA', def: 'Conjunt de muntanyes alineades o eina de tall.' },
+        { word: 'SOMNI', def: 'Imatges mentre es dorm o desig intens.' },
+        { word: 'SOPAR', def: 'Àpat del vespre o de la nit.' },
+        { word: 'SUCRE', def: 'Substància dolça cristal·lina.' },
+        { word: 'TEMPS', def: 'Durada dels fets o estat de l\'atmosfera.' },
+        { word: 'TERRA', def: 'Planeta on vivim o superfície sòlida del sòl.' },
+        { word: 'TORRE', def: 'Construcció alta en comparació amb la seva amplada.' },
+        { word: 'VIDRE', def: 'Material dur i transparent.' },
+        { word: 'XALET', def: 'Casa unifamiliar envoltada de jardí.' },
+        { word: 'XARXA', def: 'Teixit de fils entrecreuats o conjunt connectat.' }
+      ];
+
+      const KEYBOARD_LAYOUT = [
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ç'],
+        ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACKSPACE']
+      ];
+
+      /* =======================================================================
+         Estat del joc
+         ======================================================================= */
+      let activeList = [];
+      let usingCustom = false;
+      let secretObj = null;
+      let isCurrentRetry = false;
+      let currentRow = 0;
+      let selectedCol = 0;
+      let pinMode = false;
+      let pinned = Array(COLS).fill('');
+      let grid = [];
+      let rowStates = [];
+      let keyStates = {};
+      let gameOver = false;
+      let lastWon = false;
+
+      const boardEl = document.getElementById('game-board');
+      const keyboardEl = document.getElementById('keyboard');
+      const toastWrap = document.getElementById('toast-wrap');
+
+      /* =======================================================================
+         Utilitats segures de normalització i localStorage
+         ======================================================================= */
+      function normalizeWord(str) {
+        return String(str || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[ÀÁÄÂ]/g, 'A')
+          .replace(/[ÈÉËÊ]/g, 'E')
+          .replace(/[ÌÍÏÎ]/g, 'I')
+          .replace(/[ÒÓÖÔ]/g, 'O')
+          .replace(/[ÙÚÜÛ]/g, 'U');
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (_) {}
+      }
+
+      function escapeHTML(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function toast(msg) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        toastWrap.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 1800);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function copyTextSafe(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+
+        try {
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            toast(successMsg);
+            return;
+          }
+          throw new Error('copy');
+        } catch (_) {
+          if (ta.parentNode) document.body.removeChild(ta);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+              .then(() => toast(successMsg))
+              .catch(() => toast('No s\'ha pogut copiar'));
+          } else {
+            toast('No s\'ha pogut copiar');
+          }
+        }
+      }
+
+      /* =======================================================================
+         Lectura estricta de paraules de 5 lletres
+         ======================================================================= */
+      function parseFiveLetterList(text) {
+        const lines = String(text || '').split(/\r?\n/);
+        const unique = new Map();
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line || line.startsWith('#')) continue;
+
+          const parts = line.split(/[;:\t|]+/);
+          const token = parts[0].trim().split(/\s+/)[0];
+          const normalized = normalizeWord(token);
+
+          if (/^[A-ZÇ]{5}$/.test(normalized)) {
+            if (!unique.has(normalized)) {
+              const def = parts.slice(1).join(' ').trim();
+              unique.set(normalized, { word: normalized, def });
+            }
+          }
+        }
+
+        return Array.from(unique.values());
+      }
+
+      function loadDictionary() {
+        const saved = readJSON(KEY_CUSTOM, null);
+        if (Array.isArray(saved) && saved.length > 0) {
+          const cleaned = saved
+            .map((item) => ({
+              word: normalizeWord(item && item.word ? item.word : item),
+              def: item && item.def ? String(item.def) : ''
+            }))
+            .filter((item) => /^[A-ZÇ]{5}$/.test(item.word));
+
+          if (cleaned.length > 0) {
+            activeList = cleaned;
+            usingCustom = true;
+            return;
+          }
+        }
+        activeList = BASE_WORDS.slice();
+        usingCustom = false;
+      }
+
+      /* =======================================================================
+         Estadístiques persistents i repesca
+         ======================================================================= */
+      function getDiscoveredSet() {
+        const arr = readJSON(KEY_DISCOVERED, []);
+        const set = new Set();
+        if (Array.isArray(arr)) {
+          arr.forEach((w) => {
+            const n = normalizeWord(w);
+            if (/^[A-ZÇ]{5}$/.test(n)) set.add(n);
+          });
+        }
+        return set;
+      }
+
+      function addDiscovered(word) {
+        const set = getDiscoveredSet();
+        set.add(normalizeWord(word));
+        writeJSON(KEY_DISCOVERED, Array.from(set));
+      }
+
+      function getRetryQueue() {
+        const arr = readJSON(KEY_RETRY, []);
+        return Array.isArray(arr)
+          ? arr.map(normalizeWord).filter((w) => /^[A-ZÇ]{5}$/.test(w))
+          : [];
+      }
+
+      function addRetry(word) {
+        const n = normalizeWord(word);
+        const q = getRetryQueue();
+        if (!q.includes(n)) {
+          q.push(n);
+          writeJSON(KEY_RETRY, q);
+        }
+      }
+
+      function removeRetry(word) {
+        const n = normalizeWord(word);
+        writeJSON(KEY_RETRY, getRetryQueue().filter((w) => w !== n));
+      }
+
+      function getHits() {
+        const today = todayKey();
+        const obj = readJSON(KEY_HITS, { total: 0, daily: 0, date: today });
+        return {
+          total: Number(obj.total) || 0,
+          daily: obj.date === today ? (Number(obj.daily) || 0) : 0,
+          date: today
+        };
+      }
+
+      function addHit() {
+        const h = getHits();
+        writeJSON(KEY_HITS, { total: h.total + 1, daily: h.daily + 1, date: todayKey() });
+      }
+
+      /* =======================================================================
+         Rànquing privat (local-first amb export/import JSON i codi de text)
+         ======================================================================= */
+      function getProfile() {
+        const params = new URLSearchParams(window.location.search || '');
+        const urlGroup = normalizeWord(params.get('grup') || '').replace(/[^A-Z0-9Ç_-]/g, '');
+        const saved = readJSON(KEY_PROFILE, { group: 'AMICS', name: 'Participant', pin: '' });
+        return {
+          group: urlGroup || normalizeWord(saved.group) || 'AMICS',
+          name: String(saved.name || 'Participant').trim() || 'Participant',
+          pin: String(saved.pin || '')
+        };
+      }
+
+      function getRankStore() {
+        return readJSON(KEY_RANK, {});
+      }
+
+      function recordRanking(won) {
+        const profile = getProfile();
+        const store = getRankStore();
+        if (!store[profile.group]) {
+          store[profile.group] = { group: profile.group, members: {} };
+        }
+        const member = store[profile.group].members[profile.name] || {
+          name: profile.name,
+          wins: 0,
+          streak: 0,
+          games: 0
+        };
+
+        member.games += 1;
+        if (won) {
+          member.wins += 1;
+          member.streak += 1;
+        } else {
+          member.streak = 0;
+        }
+
+        store[profile.group].members[profile.name] = member;
+        writeJSON(KEY_RANK, store);
+      }
+
+      function mergeRankPayload(payload) {
+        if (!payload || typeof payload !== 'object') return false;
+        const store = getRankStore();
+        Object.keys(payload).forEach((groupKey) => {
+          const g = normalizeWord(groupKey) || 'AMICS';
+          const src = payload[groupKey];
+          if (!src || !src.members || typeof src.members !== 'object') return;
+          if (!store[g]) store[g] = { group: g, members: {} };
+
+          Object.keys(src.members).forEach((mKey) => {
+            const incoming = src.members[mKey];
+            if (!incoming || typeof incoming !== 'object') return;
+            const current = store[g].members[mKey];
+            if (!current || (incoming.games || 0) >= (current.games || 0)) {
+              store[g].members[mKey] = {
+                name: String(incoming.name || mKey),
+                wins: Number(incoming.wins) || 0,
+                streak: Number(incoming.streak) || 0,
+                games: Number(incoming.games) || 0
+              };
+            }
+          });
+        });
+        writeJSON(KEY_RANK, store);
+        return true;
+      }
+
+      function renderRanking() {
+        const profile = getProfile();
+        document.getElementById('rank-group').value = profile.group;
+        document.getElementById('rank-name').value = profile.name;
+        document.getElementById('rank-pin').value = profile.pin;
+
+        const store = getRankStore();
+        const groupData = store[profile.group] || { members: {} };
+        const members = Object.values(groupData.members || {}).sort((a, b) =>
+          (b.wins - a.wins) || (b.streak - a.streak) || (a.games - b.games)
+        );
+
+        const tbody = document.getElementById('rank-tbody');
+        tbody.innerHTML = '';
+
+        if (members.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td colspan="5" style="text-align:center;color:#64748b;padding:14px 6px;">Encara no hi ha partides en aquest grup.</td>';
+          tbody.appendChild(tr);
+          return;
+        }
+
+        members.forEach((m, idx) => {
+          const tr = document.createElement('tr');
+          if (m.name === profile.name) tr.className = 'me';
+          tr.innerHTML =
+            `<td>${idx + 1}</td>` +
+            `<td>${escapeHTML(m.name)}</td>` +
+            `<td>${m.wins}</td>` +
+            `<td>${m.streak}</td>` +
+            `<td>${m.games}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      /* =======================================================================
+         Actualització de la interfície d'estat (X / Y persistent)
+         ======================================================================= */
+      function updateStatusUI() {
+        const disc = getDiscoveredSet();
+        let solvedCount = 0;
+        for (let i = 0; i < activeList.length; i++) {
+          if (disc.has(activeList[i].word)) solvedCount++;
+        }
+
+        const totalCount = activeList.length;
+        const hits = getHits();
+        const pending = getRetryQueue().length;
+        const profile = getProfile();
+
+        document.getElementById('discovered-pill').textContent = `${solvedCount} / ${totalCount}`;
+        document.getElementById('pool-label').innerHTML =
+          `<span class="dot dot-green"></span>${usingCustom ? 'Llista pròpia' : 'Base'} · 5 lletres`;
+        document.getElementById('retry-pill').style.display = isCurrentRetry ? 'inline-flex' : 'none';
+        document.getElementById('hits-pill').textContent = `Encertades: ${hits.total} (avui ${hits.daily})`;
+        document.getElementById('group-pill').innerHTML = `<span class="dot dot-sky"></span>${escapeHTML(profile.group)}`;
+
+        document.getElementById('nouns-ratio').textContent = `${solvedCount} / ${totalCount}`;
+        document.getElementById('nouns-hits').textContent = `Encertades: ${hits.total} (avui ${hits.daily})`;
+        document.getElementById('nouns-pending').textContent = `Repesca pendent: ${pending}`;
+      }
+
+      /* =======================================================================
+         Selecció de paraula i lògica del taulell
+         ======================================================================= */
+      function pickTargetWord() {
+        const retryQueue = getRetryQueue();
+        const retryPool = activeList.filter((item) => retryQueue.includes(item.word));
+
+        if (retryPool.length > 0 && Math.random() < 0.55) {
+          return {
+            item: retryPool[Math.floor(Math.random() * retryPool.length)],
+            retry: true
+          };
+        }
+
+        let item = activeList[Math.floor(Math.random() * activeList.length)];
+        if (activeList.length > 1 && secretObj && item.word === secretObj.word) {
+          item = activeList[(activeList.indexOf(item) + 1) % activeList.length];
+        }
+        return { item, retry: retryQueue.includes(item.word) };
+      }
+
+      function renderBoard() {
+        boardEl.innerHTML = '';
+        for (let r = 0; r < ROWS; r++) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'board-row';
+          rowEl.id = `row-${r}`;
+
+          for (let c = 0; c < COLS; c++) {
+            const tile = document.createElement('div');
+            tile.className = 'tile';
+            tile.id = `tile-${r}-${c}`;
+            tile.innerHTML = '<span class="tile-pin-badge">📌</span><span class="tile-letter"></span>';
+
+            tile.addEventListener('click', () => onTileTap(r, c));
+            tile.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              onTilePinToggle(r, c);
+            });
+
+            let pressTimer = null;
+            tile.addEventListener('touchstart', () => {
+              pressTimer = setTimeout(() => {
+                pressTimer = null;
+                onTilePinToggle(r, c);
+              }, 450);
+            }, { passive: true });
+            tile.addEventListener('touchend', () => {
+              if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+              }
+            });
+
+            rowEl.appendChild(tile);
+          }
+          boardEl.appendChild(rowEl);
+        }
+      }
+
+      function syncRow(r) {
+        for (let c = 0; c < COLS; c++) {
+          const tile = document.getElementById(`tile-${r}-${c}`);
+          if (!tile) continue;
+          const letter = grid[r][c] || '';
+          tile.querySelector('.tile-letter').textContent = letter;
+          tile.classList.remove('filled', 'cursor', 'pinned', 'correct', 'present', 'absent');
+
+          if (letter) tile.classList.add('filled');
+          const st = rowStates[r][c];
+          if (st) {
+            tile.classList.add(st);
+          } else if (!gameOver && r === currentRow) {
+            if (pinned[c]) tile.classList.add('pinned');
+            if (c === selectedCol) tile.classList.add('cursor');
+          }
+        }
+      }
+
+      function nextOpenCol(fromCol) {
+        for (let c = Math.max(0, fromCol); c < COLS; c++) {
+          if (!pinned[c] && !grid[currentRow][c]) return c;
+        }
+        for (let c = 0; c < COLS; c++) {
+          if (!pinned[c] && !grid[currentRow][c]) return c;
+        }
+        return COLS;
+      }
+
+      function applyPinsToRow() {
+        if (gameOver || currentRow >= ROWS) return;
+        for (let c = 0; c < COLS; c++) {
+          if (pinned[c] && !grid[currentRow][c]) {
+            grid[currentRow][c] = pinned[c];
+          }
+        }
+        const next = nextOpenCol(0);
+        selectedCol = next < COLS ? next : 0;
+        syncRow(currentRow);
+        updatePinButtons();
+      }
+
+      function updatePinButtons() {
+        const btnPin = document.getElementById('btn-pin-mode');
+        const btnClear = document.getElementById('btn-clear-pins');
+        btnPin.classList.toggle('active-pin', pinMode);
+        btnPin.textContent = pinMode ? 'Fixant…' : 'Fixar';
+        btnClear.style.display = pinned.some(Boolean) ? 'inline-flex' : 'none';
+      }
+
+      function onTileTap(r, c) {
+        if (gameOver || r !== currentRow) return;
+        selectedCol = c;
+        if (pinMode && pinned[c]) {
+          pinned[c] = '';
+          grid[r][c] = '';
+          toast(`Casella ${c + 1} desfixada`);
+        }
+        syncRow(r);
+        updatePinButtons();
+      }
+
+      function onTilePinToggle(r, c) {
+        if (gameOver || r !== currentRow) return;
+        selectedCol = c;
+        if (pinned[c]) {
+          pinned[c] = '';
+          grid[r][c] = '';
+          toast(`Casella ${c + 1} desfixada`);
+        } else if (grid[r][c]) {
+          pinned[c] = grid[r][c];
+          toast(`"${pinned[c]}" fixada a la casella ${c + 1}`);
+        } else {
+          pinMode = true;
+          toast(`Escriu una lletra per fixar-la a la casella ${c + 1}`);
+        }
+        syncRow(r);
+        updatePinButtons();
+      }
+
+      function renderKeyboard() {
+        keyboardEl.innerHTML = '';
+        KEYBOARD_LAYOUT.forEach((row) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'key-row';
+          row.forEach((k) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'key';
+            btn.dataset.key = k;
+            if (k === 'ENTER') {
+              btn.classList.add('wide', 'enter');
+              btn.textContent = 'ENVIAR';
+            } else if (k === 'BACKSPACE') {
+              btn.classList.add('wide');
+              btn.textContent = '⌫';
+            } else {
+              btn.textContent = k;
+            }
+            if (keyStates[k]) btn.classList.add(keyStates[k]);
+            btn.addEventListener('click', () => handleKey(k));
+            rowEl.appendChild(btn);
+          });
+          keyboardEl.appendChild(rowEl);
+        });
+      }
+
+      function updateKeyState(letter, state) {
+        const rank = { correct: 3, present: 2, absent: 1 };
+        const prev = keyStates[letter];
+        if (!prev || rank[state] > rank[prev]) {
+          keyStates[letter] = state;
+          const btn = keyboardEl.querySelector(`[data-key="${letter}"]`);
+          if (btn) {
+            btn.classList.remove('correct', 'present', 'absent');
+            btn.classList.add(state);
+          }
+        }
+      }
+
+      function handleKey(key) {
+        if (gameOver) return;
+
+        if (key === 'BACKSPACE') {
+          if (pinned[selectedCol]) {
+            pinned[selectedCol] = '';
+            grid[currentRow][selectedCol] = '';
+            syncRow(currentRow);
+            updatePinButtons();
+            return;
+          }
+          if (grid[currentRow][selectedCol]) {
+            grid[currentRow][selectedCol] = '';
+            syncRow(currentRow);
+            return;
+          }
+          for (let c = selectedCol - 1; c >= 0; c--) {
+            if (!pinned[c] && grid[currentRow][c]) {
+              grid[currentRow][c] = '';
+              selectedCol = c;
+              syncRow(currentRow);
+              return;
+            }
+          }
+          return;
+        }
+
+        if (key === 'ENTER') {
+          submitGuess();
+          return;
+        }
+
+        if (/^[A-ZÇ]$/.test(key)) {
+          const target = (pinMode || pinned[selectedCol])
+            ? selectedCol
+            : (grid[currentRow][selectedCol] ? nextOpenCol(selectedCol + 1) : selectedCol);
+          if (target >= COLS) return;
+
+          grid[currentRow][target] = key;
+          if (pinMode) {
+            pinned[target] = key;
+            pinMode = false;
+            toast(`"${key}" fixada a la casella ${target + 1}`);
+          }
+          const next = nextOpenCol(target + 1);
+          selectedCol = next < COLS ? next : target;
+          syncRow(currentRow);
+
+          const tile = document.getElementById(`tile-${currentRow}-${target}`);
+          if (tile) {
+            tile.classList.remove('anim-pop');
+            void tile.offsetWidth;
+            tile.classList.add('anim-pop');
+          }
+          updatePinButtons();
+        }
+      }
+
+      function submitGuess() {
+        const isComplete = grid[currentRow].every((ch) => /^[A-ZÇ]$/.test(ch));
+        if (!isComplete) {
+          const rowEl = document.getElementById(`row-${currentRow}`);
+          rowEl.classList.remove('anim-shake');
+          void rowEl.offsetWidth;
+          rowEl.classList.add('anim-shake');
+          toast('Falten lletres');
+          return;
+        }
+
+        const guess = grid[currentRow].join('');
+        const secret = secretObj.word;
+        const result = Array(COLS).fill('absent');
+        const sArr = secret.split('');
+        const gArr = guess.split('');
+
+        for (let i = 0; i < COLS; i++) {
+          if (gArr[i] === sArr[i]) {
+            result[i] = 'correct';
+            sArr[i] = null;
+            gArr[i] = null;
+          }
+        }
+        for (let i = 0; i < COLS; i++) {
+          if (gArr[i] !== null) {
+            const idx = sArr.indexOf(gArr[i]);
+            if (idx !== -1) {
+              result[i] = 'present';
+              sArr[idx] = null;
+            }
+          }
+        }
+
+        rowStates[currentRow] = result;
+        syncRow(currentRow);
+        for (let i = 0; i < COLS; i++) {
+          updateKeyState(grid[currentRow][i], result[i]);
+        }
+
+        const attempts = currentRow + 1;
+        if (guess === secret) {
+          gameOver = true;
+          lastWon = true;
+          addDiscovered(secret);
+          removeRetry(secret);
+          addHit();
+          recordRanking(true);
+          updateStatusUI();
+          openResultModal(true, attempts);
+        } else if (currentRow === ROWS - 1) {
+          gameOver = true;
+          lastWon = false;
+          addRetry(secret);
+          recordRanking(false);
+          updateStatusUI();
+          openResultModal(false, attempts);
+        } else {
+          currentRow += 1;
+          applyPinsToRow();
+        }
+      }
+
+      function openResultModal(won, attempts) {
+        const disc = getDiscoveredSet();
+        let solvedCount = 0;
+        for (let i = 0; i < activeList.length; i++) {
+          if (disc.has(activeList[i].word)) solvedCount++;
+        }
+        const hits = getHits();
+        const pending = getRetryQueue().length;
+
+        document.getElementById('res-title').textContent = won ? 'Enhorabona!' : 'No passa res!';
+        document.getElementById('res-subtitle').textContent = won
+          ? `Has encertat la paraula en ${attempts} ${attempts === 1 ? 'intent' : 'intents'}.`
+          : 'S\'ha afegit a la repesca aleatòria perquè la tornis a provar.';
+        document.getElementById('res-word').textContent = secretObj.word;
+        document.getElementById('res-def').textContent =
+          secretObj.def || 'No hi ha definició desada al fitxer. Pots consultar-la directament al DIEC o a l\'Optimot:';
+        document.getElementById('res-retry-badge').classList.toggle('visible', isCurrentRetry);
+
+        const q = encodeURIComponent(secretObj.word.toLowerCase());
+        document.getElementById('btn-diec').href = `https://dlc.iec.cat/Results?DecEntradaText=${q}`;
+        document.getElementById('btn-optimot').href = `https://aplicacions.llengua.gencat.cat/llc/AppJava/index.html?action=Principal&method=cerca_generica&text=${q}`;
+
+        document.getElementById('res-progress').textContent = `Progrés: ${solvedCount} / ${activeList.length}`;
+        document.getElementById('res-hits').textContent = `Encertades: ${hits.total} (avui ${hits.daily})`;
+        document.getElementById('res-pending').textContent = `Pendents: ${pending}`;
+        openModal('result-modal');
+      }
+
+      function initGame() {
+        loadDictionary();
+        const picked = pickTargetWord();
+        secretObj = picked.item;
+        isCurrentRetry = picked.retry;
+        currentRow = 0;
+        selectedCol = 0;
+        pinMode = false;
+        pinned = Array(COLS).fill('');
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(''));
+        rowStates = Array.from({ length: ROWS }, () => Array(COLS).fill(''));
+        keyStates = {};
+        gameOver = false;
+        lastWon = false;
+
+        renderBoard();
+        applyPinsToRow();
+        renderKeyboard();
+        updateStatusUI();
+        closeModal('result-modal');
+      }
+
+      /* =======================================================================
+         Esdeveniments
+         ======================================================================= */
+      document.getElementById('btn-new-game').addEventListener('click', initGame);
+      document.getElementById('btn-play-again').addEventListener('click', initGame);
+      document.getElementById('btn-help').addEventListener('click', () => openModal('help-modal'));
+
+      document.getElementById('btn-nouns').addEventListener('click', () => {
+        updateStatusUI();
+        openModal('nouns-modal');
+      });
+
+      document.getElementById('nouns-file').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseFiveLetterList(String(reader.result || ''));
+          if (parsed.length === 0) {
+            toast('No s\'ha trobat cap paraula vàlida de 5 lletres');
+            return;
+          }
+          writeJSON(KEY_CUSTOM, parsed);
+          closeModal('nouns-modal');
+          initGame();
+          toast(`S'han carregat ${parsed.length} paraules de 5 lletres`);
+        };
+        reader.onerror = () => toast('Error en llegir el fitxer');
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-nouns').addEventListener('click', () => {
+        try { localStorage.removeItem(KEY_CUSTOM); } catch (_) {}
+        closeModal('nouns-modal');
+        initGame();
+        toast('Llista base activa');
+      });
+
+      document.getElementById('btn-reset-stats').addEventListener('click', () => {
+        writeJSON(KEY_DISCOVERED, []);
+        writeJSON(KEY_RETRY, []);
+        writeJSON(KEY_HITS, { total: 0, daily: 0, date: todayKey() });
+        updateStatusUI();
+        toast('Estadístiques reiniciades');
+      });
+
+      document.getElementById('btn-pin-mode').addEventListener('click', () => {
+        if (gameOver) return;
+        pinMode = !pinMode;
+        updatePinButtons();
+        syncRow(currentRow);
+      });
+
+      document.getElementById('btn-clear-pins').addEventListener('click', () => {
+        for (let c = 0; c < COLS; c++) {
+          if (pinned[c]) {
+            pinned[c] = '';
+            if (!gameOver) grid[currentRow][c] = '';
+          }
+        }
+        pinMode = false;
+        applyPinsToRow();
+        toast('Caselles fixes netejades');
+      });
+
+      document.getElementById('btn-share').addEventListener('click', () => {
+        const lines = [`PARAULETES (5 lletres) — ${lastWon ? `${currentRow + 1}/${ROWS}` : `X/${ROWS}`}`];
+        for (let r = 0; r <= currentRow; r++) {
+          let rowStr = '';
+          for (let c = 0; c < COLS; c++) {
+            const st = rowStates[r][c];
+            rowStr += st === 'correct' ? '🟩' : (st === 'present' ? '🟨' : '⬜');
+          }
+          lines.push(rowStr);
+        }
+        copyTextSafe(lines.join('\n'), 'Resultat copiat');
+      });
+
+      document.getElementById('btn-ranking').addEventListener('click', () => {
+        renderRanking();
+        openModal('ranking-modal');
+      });
+
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        const group = normalizeWord(document.getElementById('rank-group').value).replace(/[^A-Z0-9Ç_-]/g, '') || 'AMICS';
+        const name = String(document.getElementById('rank-name').value || '').trim() || 'Participant';
+        const pin = String(document.getElementById('rank-pin').value || '');
+        writeJSON(KEY_PROFILE, { group, name, pin });
+        updateStatusUI();
+        renderRanking();
+        toast('Perfil guardat');
+      });
+
+      document.getElementById('btn-copy-invite').addEventListener('click', () => {
+        const profile = getProfile();
+        const base = window.location.href.split('?')[0];
+        copyTextSafe(`${base}?grup=${encodeURIComponent(profile.group)}`, 'Enllaç del grup copiat');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const data = JSON.stringify(getRankStore(), null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'parauletes-ranquing.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('JSON exportat');
+      });
+
+      document.getElementById('rank-import-file').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (mergeRankPayload(parsed)) {
+              renderRanking();
+              toast('Rànquing importat i fusionat');
+            } else {
+              toast('Format JSON no vàlid');
+            }
+          } catch (_) {
+            toast('Format JSON no vàlid');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const code = JSON.stringify(getRankStore());
+        copyTextSafe(code, 'Codi del rànquing copiat');
+      });
+
+      document.getElementById('btn-merge-code').addEventListener('click', () => {
+        const raw = document.getElementById('rank-code').value.trim();
+        if (!raw) {
+          toast('Enganxa primer un codi');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (mergeRankPayload(parsed)) {
+            document.getElementById('rank-code').value = '';
+            renderRanking();
+            toast('Codi fusionat correctament');
+          } else {
+            toast('Codi no vàlid');
+          }
+        } catch (_) {
+          toast('Codi no vàlid');
+        }
+      });
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleKey('ENTER');
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleKey('BACKSPACE');
+        } else {
+          const n = normalizeWord(e.key);
+          if (/^[A-ZÇ]$/.test(n)) handleKey(n);
+        }
+      });
+
+      initGame();
+    })();
+  </script>
+</body>
+</html>
