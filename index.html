@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#fbf6e8" />
+  <title>PARAULETES — Paraules en català de tota la vida</title>
+  <style>
+    :root {
+      --bg: #fbf6e8;
+      --paper: #fffdf8;
+      --surface: #f2ece0;
+      --key-bg: #e7e2d8;
+      --text: #3a362e;
+      --muted: #9a9182;
+      --border: #ddd6c7;
+      --accent: #181a1f;
+      --correct: #c6df9b;
+      --correct-border: #8ea862;
+      --present: #f2d98c;
+      --present-border: #d8b85c;
+      --absent: #e5e0d5;
+      --pin: #4c86d8;
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-top: calc(6px + env(safe-area-inset-top));
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      position: relative;
+      user-select: none;
+    }
+
+    header {
+      text-align: center;
+      padding: 6px 16px 6px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      margin: 0 auto;
+      font-size: clamp(2rem, 8.6vw, 2.7rem);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      line-height: 1.08;
+      color: #8f8676;
+      text-align: center;
+    }
+
+    header .subtitle {
+      margin: 3px 0 6px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .stats-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #7c7466;
+      letter-spacing: 0.04em;
+    }
+
+    .stats-bar .retry-pill {
+      font-size: 0.72rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 14px 8px;
+      min-height: 0;
+      gap: 10px;
+    }
+
+    .board-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .board {
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 7px;
+      width: 100%;
+      max-width: 336px;
+      max-height: 100%;
+      aspect-ratio: 5 / 6;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .tile {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.35rem, 6vw, 1.85rem);
+      font-weight: 400;
+      text-transform: uppercase;
+      background: var(--paper);
+      color: var(--text);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tile.filled { border-color: #b7ae9e; }
+    .tile.active-cursor {
+      border: 2px solid var(--pin);
+      box-shadow: 0 0 0 2px rgba(76, 134, 216, 0.18);
+    }
+    .tile.correct { background: var(--correct); border-color: var(--correct-border); color: #2c3a1a; }
+    .tile.present { background: var(--present); border-color: var(--present-border); color: #4a3a10; }
+    .tile.absent  { background: var(--absent); border-color: #d3cdc0; color: #7c7568; }
+
+    .tile.shake { animation: shake 0.35s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .keyboard {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .kb-row { display: flex; justify-content: center; gap: 5px; }
+
+    .key {
+      height: clamp(44px, 6.6dvh, 54px);
+      flex: 1;
+      min-width: 0;
+      border: none;
+      border-radius: 8px;
+      background: var(--key-bg);
+      color: var(--text);
+      font-size: clamp(0.95rem, 4vw, 1.12rem);
+      font-weight: 400;
+      text-transform: lowercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      touch-action: manipulation;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .key:active { transform: scale(0.95); }
+
+    .key.send-key {
+      flex: 1.45;
+      background: var(--correct);
+      border: 1.5px solid var(--correct-border);
+      color: #243014;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .key.del {
+      flex: 1.45;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .key.correct { background: var(--correct); color: #2c3a1a; }
+    .key.present { background: var(--present); color: #4a3a10; }
+    .key.absent { background: #d8d2c6; color: #8c8578; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .bottom-inner {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn.group-pill { font-size: 0.74rem; letter-spacing: 0.06em; padding: 0 11px; }
+    .pill-btn.group-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pin); }
+    .pill-btn.dark { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .icon-only {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 54, 46, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--paper);
+      width: 100%;
+      max-width: 420px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.2);
+      position: relative;
+      user-select: text;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    .field input[type="text"],
+    .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #c9c0ae;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .field input[type="text"]:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--pin);
+      box-shadow: 0 0 0 3px rgba(76, 134, 216, 0.18);
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.green { background: var(--correct); color: #243014; border-color: var(--correct-border); }
+
+    .rank-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+    .rank-item.me { background: #e9f3d8; border: 1px solid var(--correct-border); font-weight: 700; }
+
+    .pill {
+      font-size: 0.75rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .celebration-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 4px 0 8px;
+    }
+    .trumpet {
+      font-size: 2rem;
+      animation: toot 0.7s ease-in-out infinite alternate;
+    }
+    .trumpet.right { transform: scaleX(-1); animation-name: tootRight; }
+    @keyframes toot {
+      from { transform: rotate(-14deg) scale(1); }
+      to   { transform: rotate(12deg) scale(1.12); }
+    }
+    @keyframes tootRight {
+      from { transform: scaleX(-1) rotate(-14deg) scale(1); }
+      to   { transform: scaleX(-1) rotate(12deg) scale(1.12); }
+    }
+    .celebration-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #2f5e1e;
+      text-align: center;
+    }
+    .win-word-box {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .win-word-box .word {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--text);
+    }
+    .win-word-box .def {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #565046;
+    }
+
+    .dict-links a {
+      display: inline-block;
+      margin-right: 8px;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 95;
+      display: none;
+    }
+    #confettiCanvas.active { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <header>
+      <h1>PARAULETES</h1>
+      <div class="subtitle">Paraules en català de tota la vida</div>
+      <div class="stats-bar">
+        <span id="counterXY">0 / 0</span>
+        <button class="retry-pill" id="btnRetryInfo" type="button">Repesca: 0</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+      </div>
+
+      <div class="keyboard" id="keyboard"></div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Accions principals">
+    <div class="bottom-inner">
+      <button class="pill-btn" id="btnRank" type="button">🏆 Rànquing</button>
+      <button class="pill-btn group-pill" id="btnGroupPill" type="button">FAMILIA</button>
+      <button class="pill-btn dark" id="btnNew" type="button">↻ Nova partida</button>
+      <button class="icon-only" id="btnList" type="button" title="Llista 5 lletres">📚</button>
+      <button class="icon-only" id="btnHelp" type="button" title="Ajuda">?</button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modal Ajuda -->
+  <div class="modal-backdrop" id="modalHelp">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Com s'hi juga</h2>
+        <button class="close-btn" data-close="modalHelp">×</button>
+      </div>
+      <p>Endevina la paraula en català de <strong>5 lletres</strong> en un màxim de 6 intents.</p>
+      <ul>
+        <li><strong>Llistat base estricte:</strong> només s'accepten paraules de 5 lletres que constin dins la base activa.</li>
+        <li><strong>Sense marcadors previs:</strong> cada fila nova comença neta, sense recordar ni fixar les lletres encertades abans.</li>
+        <li><strong>Enviar:</strong> prem la fletxa verda <strong>↑</strong> a baix a l'esquerra del teclat.</li>
+        <li><strong>En fallar:</strong> surt <em>QUASI..</em> sense revelar la paraula, i tornarà a aparèixer en el futur de manera aleatòria.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Modal Rànquing Privat / Grup -->
+  <div class="modal-backdrop" id="modalRank">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="rankTitle">Grup FAMILIA</h2>
+        <button class="close-btn" data-close="modalRank">×</button>
+      </div>
+
+      <div class="field">
+        <label for="playerName">El teu nom d'usuari al rànquing</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="playerName" maxlength="24" placeholder="Escriu el teu nom..." autocomplete="nickname" />
+          <button class="btn primary" id="btnSaveName" type="button">Desar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="groupCode">Codi de grup</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="groupCode" maxlength="20" placeholder="EX: FAMILIA" />
+          <button class="btn" id="btnSaveGroup" type="button">Canviar</button>
+        </div>
+      </div>
+
+      <ul class="rank-list" id="rankList"></ul>
+
+      <div class="btn-row">
+        <button class="btn" id="btnExportRank" type="button">Copiar codi de grup</button>
+        <button class="btn" id="btnImportRank" type="button">Importar codi</button>
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <textarea id="importArea" rows="2" placeholder="Enganxa aquí el codi JSON per fusionar puntuacions"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Llista de 5 lletres -->
+  <div class="modal-backdrop" id="modalList">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Base de dades (5 lletres)</h2>
+        <button class="close-btn" data-close="modalList">×</button>
+      </div>
+      <p id="dictInfo" style="font-size:0.9rem; margin-top:0;"></p>
+      <div class="field">
+        <label for="fileDict">Carrega el teu fitxer <code>paraules_5.txt</code> (substantius, verbs, etc.)</label>
+        <input type="file" id="fileDict" accept=".txt,text/plain" />
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnResetDict" type="button">Restaura llistat base</button>
+        <button class="btn" id="btnResetProgress" type="button">Reinicia progrés</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Celebració ENHORABONA -->
+  <div class="modal-backdrop" id="modalWin">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Celebració</h2>
+        <button class="close-btn" data-close="modalWin">×</button>
+      </div>
+      <div class="celebration-banner">
+        <span class="trumpet" aria-hidden="true">🎺</span>
+        <h3 class="celebration-title">ENHORABONA!</h3>
+        <span class="trumpet right" aria-hidden="true">🎺</span>
+      </div>
+      <div class="win-word-box">
+        <div class="word" id="winWord"></div>
+        <div class="def" id="winDef"></div>
+      </div>
+      <p id="winMeta" style="font-size:0.86rem; color:var(--muted); margin:4px 0 8px; text-align:center;"></p>
+      <div class="dict-links" style="text-align:center;">
+        <a id="linkDiec" href="#" target="_blank" rel="noopener">Definició al DIEC</a>
+        <a id="linkOptimot" href="#" target="_blank" rel="noopener">Optimot</a>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn green" style="width:100%;" id="btnNextWord" type="button">Següent paraula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal QUASI.. (sense revelar la paraula) -->
+  <div class="modal-backdrop" id="modalLose">
+    <div class="modal" style="text-align:center;">
+      <div class="modal-head">
+        <h2>Resultat</h2>
+        <button class="close-btn" data-close="modalLose">×</button>
+      </div>
+      <h3 style="margin:10px 0 8px; font-size:1.7rem; letter-spacing:0.08em; color:#8f6d18;">QUASI..</h3>
+      <p style="margin:0 0 14px; font-size:0.95rem; line-height:1.5; color:#565046;">
+        No s'ha encertat aquesta vegada. No et diem la paraula: tornarà a aparèixer en el futur de manera aleatòria.
+      </p>
+      <button class="btn primary" style="width:100%;" id="btnRetryNext" type="button">Continuar jugant</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const KEYS = {
+        DICT: "PARAULETES_DICT_5_V3",
+        DEFS: "PARAULETES_DEFS_5_V1",
+        HITS: "PARAULETES_HITS_V1",
+        RETRY: "PARAULETES_RETRY_V1",
+        PROFILE: "PARAULETES_PROFILE_V1",
+        RANK: "PARAULETES_RANK_V1"
+      };
+
+      const BASE_DEFS = {
+        ABRIC: "Peça de roba llarga i gruixuda per abrigar-se del fred.",
+        ACORD: "Conveni o conformitat entre dues o més parts.",
+        AIGUA: "Líquid incolor, inodor i insípid que forma mars, rius i pluja.",
+        AMICS: "Persones unides per afecte i confiança mútua.",
+        ARBRE: "Planta llenyosa de tronc alt amb branques i capçada.",
+        ARENA: "Conjunt de grans fins de roca a les platges o deserts.",
+        ARROS: "Planta herbàcia i gra que constitueix la base de molts plats.",
+        ATZAR: "Casualitat o combinació de circumstàncies imprevisibles.",
+        AVUI: "El dia present, en què ens trobem.",
+        BARCA: "Embarcació petita, generalment sense coberta.",
+        BEURE: "Ingerir un líquid, especialment aigua o una altra beguda.",
+        BLANC: "De color semblant al de la neu o la llet.",
+        BOIRA: "Núvol baix que dificulta la visibilitat.",
+        BRISA: "Vent suau i agradable.",
+        CALMA: "Absència de moviment, vent o agitació.",
+        CALOR: "Sensació o estat tèrmic elevat.",
+        CANAL: "Llit artificial o pas estret per on circula l'aigua.",
+        CANTO: "Acció de cantar o vora d'un objecte.",
+        CARTA: "Comunicació escrita o full de joc.",
+        CASAL: "Edifici gran o lloc de trobada d'un barri o entitat.",
+        CLIMA: "Conjunt de condicions atmosfèriques habituals d'un lloc.",
+        COSTA: "Franja de terra que toca el mar.",
+        CREMA: "Preparat espès per untar o postres dolces.",
+        DANSA: "Ball o moviment rítmic del cos.",
+        DIARI: "Publicació periòdica de cada dia o quadern personal.",
+        DINAR: "Àpat principal del migdia.",
+        DORMIR: "Repòs natural amb pèrdua de consciència.",
+        FESTA: "Celebració col·lectiva amb àpat, música o tradició.",
+        FLAMA: "Gas incandescent que es desprèn d'una combustió.",
+        FORMA: "Configuració exterior d'un cos.",
+        FRUITA: "Fruit comestible, especialment el de gust dolç.",
+        FULLA: "Òrgan laminar de les plantes o làmina de paper.",
+        GIRAR: "Fer un moviment circular o canviar de direcció.",
+        GOTES: "Petites porcions arrodonides de líquid.",
+        HORTA: "Terreny conreat d'hortalisses i arbres fruiters.",
+        IDEES: "Representacions mentals o projectes.",
+        ILLES: "Porcions de terra envoltades d'aigua per tots costats.",
+        JARDI: "Espai enjardinat amb plantes i flors.",
+        LLAC: "Massa d'aigua dolça envoltada de terra.",
+        LLAMP: "Descàrrega elèctrica visible en una tempesta.",
+        LLUNA: "Satèl·lit natural de la Terra.",
+        LLUM: "Agent físic que fa visibles els objectes.",
+        MARE: "Dona respecte dels seus fills.",
+        MASSA: "Quantitat de matèria d'un cos o pasta per coure.",
+        METGE: "Persona facultada per diagnosticar i tractar malalties.",
+        MONTS: "Elevacions naturals del terreny.",
+        MOSCA: "Insecte dípter molt comú.",
+        NUVOL: "Agregat visible de gotetes d'aigua o cristalls en suspensió.",
+        OCELL: "Animal vertebrat amb plomes i ales.",
+        OLIVA: "Fruit de l'olivera, base de l'oli.",
+        OMBRA: "Zona fosca projectada per un cos que intercepta la llum.",
+        ORDRE: "Concertació o disposició regular de les coses.",
+        PAPER: "Làmina fina feta de pasta de fibres vegetals.",
+        PARET: "Estructura vertical que tanca o divideix un espai.",
+        PEDRA: "Matèria mineral dura i compacta.",
+        PEIX: "Animal vertebrat aquàtic amb brànquies i aletes.",
+        PENSA: "Reflexionar o formar idees a la ment.",
+        PESCA: "Art i acció de capturar peixos.",
+        PLANA: "Superfície sense desnivells o extensió de terreny.",
+        PLOMA: "Estructura còrnia que cobreix el cos de les aus.",
+        PLUJA: "Precipitació d'aigua en forma de gotes.",
+        POEMA: "Composició literària en vers.",
+        PORTA: "Obertura amb batent per entrar o sortir.",
+        POSSA: "Acció de posar o col·locar (forma verbal/col·loquial).",
+        PRATS: "Terrenys coberts d'herba.",
+        PROVA: "Examen, assaig o evidència.",
+        QUIET: "Que està sense moure's o en repòs.",
+        REGAL: "Obsequi que es fa a algú.",
+        REINA: "Sobirana d'un regne.",
+        ROSES: "Flors del roser, sovint perfumades.",
+        SABER: "Conèixer o tenir coneixements.",
+        SALUT: "Estat de benestar físic i mental.",
+        SANTA: "Persona reconeguda per la seva santedat.",
+        SERRA: "Serralada o eina dentada per tallar.",
+        SOMNI: "Representació mental durant el son o il·lusió.",
+        SORTE: "Atzar o bona fortuna.",
+        SUCRE: "Substància dolça cristal·lina.",
+        TAULA: "Moble format per un tauler horitzontal i potes.",
+        TEMPS: "Durada de les coses o estat atmosfèric.",
+        TERRA: "Planeta que habitem o sòl.",
+        TORRE: "Construcció alta i estreta.",
+        TRIBU: "Grup humà amb vincles socials o culturals comuns.",
+        ULLS: "Òrgans de la visió.",
+        VALLE: "Depressió allargada entre muntanyes.",
+        VAPOR: "Gas procedent de l'ebullició o evaporació d'un líquid.",
+        VELL: "De molta edat o antic.",
+        VERDA: "De color semblant al de l'herba fresca.",
+        VIURE: "Tenir vida o residir en un lloc.",
+        VOCAL: "So articulat sense obstacle laringi/bucal o membre d'un consell.",
+        VOLER: "Desitjar o tenir voluntat de fer una cosa.",
+        VOLTA: "Recorregut circular o retorn."
+      };
+
+      const BASE_WORDS = Object.keys(BASE_DEFS);
+
+      function normalizeWord(str) {
+        if (!str) return "";
+        return str
+          .trim()
+          .toUpperCase()
+          .replace(/[ÀÁÂÄÃ]/g, "A")
+          .replace(/[ÈÉÊË]/g, "E")
+          .replace(/[ÌÍÎÏ]/g, "I")
+          .replace(/[ÒÓÔÖÕ]/g, "O")
+          .replace(/[ÙÚÛÜ]/g, "U");
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      let dict = loadJSON(KEYS.DICT, null);
+      if (!Array.isArray(dict) || dict.length === 0) {
+        dict = Array.from(new Set(BASE_WORDS));
+      } else {
+        dict = Array.from(new Set(dict.map(normalizeWord).filter(w => /^[A-ZÇ]{5}$/.test(w))));
+      }
+      let dictSet = new Set(dict);
+      let defs = loadJSON(KEYS.DEFS, {});
+
+      let hits = loadJSON(KEYS.HITS, []);
+      if (!Array.isArray(hits)) hits = [];
+      let retryQueue = loadJSON(KEYS.RETRY, []);
+      if (!Array.isArray(retryQueue)) retryQueue = [];
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const groupFromUrl = urlParams.get("grup");
+
+      let profile = loadJSON(KEYS.PROFILE, {
+        id: "u_" + Math.random().toString(36).slice(2, 9),
+        name: "Jugador",
+        group: (groupFromUrl || "FAMILIA").toUpperCase()
+      });
+      if (groupFromUrl) {
+        profile.group = groupFromUrl.toUpperCase();
+        saveJSON(KEYS.PROFILE, profile);
+      }
+
+      let rankData = loadJSON(KEYS.RANK, {});
+      let secret = "";
+      let guesses = [];
+      let draftSlots = [null, null, null, null, null];
+      let cursorCol = 0;
+      let gameOver = false;
+      let keyStates = {};
+
+      const boardEl = document.getElementById("board");
+      const kbEl = document.getElementById("keyboard");
+      const toastEl = document.getElementById("toast");
+      const counterXY = document.getElementById("counterXY");
+      const retryBtn = document.getElementById("btnRetryInfo");
+      const groupPill = document.getElementById("btnGroupPill");
+
+      const KB_ROWS = [
+        ["Q","W","E","R","T","Y","U","I","O","P"],
+        ["A","S","D","F","G","H","J","K","L","Ç"],
+        ["ENTER","Z","X","C","V","B","N","M","DEL"]
+      ];
+
+      function showToast(msg, ms = 1900) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), ms);
+      }
+
+      function updateCounters() {
+        const hitSet = new Set(hits.filter(w => dictSet.has(w)));
+        retryQueue = retryQueue.filter(w => dictSet.has(w) && !hitSet.has(w));
+        saveJSON(KEYS.RETRY, retryQueue);
+        counterXY.textContent = `${hitSet.size} / ${dict.length}`;
+        retryBtn.textContent = `Repesca: ${retryQueue.length}`;
+        groupPill.textContent = profile.group || "FAMILIA";
+        updateRankEntry(hitSet.size);
+      }
+
+      function updateRankEntry(score) {
+        const g = profile.group || "FAMILIA";
+        if (!rankData[g]) rankData[g] = {};
+        rankData[g][profile.id] = {
+          name: profile.name || "Jugador",
+          score: score,
+          updated: Date.now()
+        };
+        saveJSON(KEYS.PROFILE, profile);
+        saveJSON(KEYS.RANK, rankData);
+      }
+
+      function pickRandomWord() {
+        const hitSet = new Set(hits);
+        const unseen = dict.filter(w => !hitSet.has(w));
+        const poolRetry = retryQueue.filter(w => dictSet.has(w) && !hitSet.has(w));
+
+        if (unseen.length === 0) {
+          return dict[Math.floor(Math.random() * dict.length)];
+        }
+        if (poolRetry.length > 0 && Math.random() < 0.35) {
+          return poolRetry[Math.floor(Math.random() * poolRetry.length)];
+        }
+        return unseen[Math.floor(Math.random() * unseen.length)];
+      }
+
+      function evaluateGuess(guess, target) {
+        const res = Array(5).fill("absent");
+        const targetArr = target.split("");
+        const used = Array(5).fill(false);
+
+        for (let i = 0; i < 5; i++) {
+          if (guess[i] === targetArr[i]) {
+            res[i] = "correct";
+            used[i] = true;
+          }
+        }
+        for (let i = 0; i < 5; i++) {
+          if (res[i] === "correct") continue;
+          const idx = targetArr.findIndex((ch, j) => !used[j] && ch === guess[i]);
+          if (idx !== -1) {
+            res[i] = "present";
+            used[idx] = true;
+          }
+        }
+        return res;
+      }
+
+      function getCurrentWord() {
+        return draftSlots.map(ch => ch || "").join("");
+      }
+
+      function renderBoard() {
+        boardEl.innerHTML = "";
+        for (let r = 0; r < 6; r++) {
+          const rowEl = document.createElement("div");
+          rowEl.className = "row";
+          const isPast = r < guesses.length;
+          const isCur = r === guesses.length && !gameOver;
+          const evals = isPast ? guesses[r].evals : null;
+
+          for (let c = 0; c < 5; c++) {
+            const tile = document.createElement("div");
+            tile.className = "tile";
+
+            let ch = "";
+            if (isPast) {
+              ch = guesses[r].word[c] || "";
+            } else if (isCur) {
+              ch = draftSlots[c] || "";
+            }
+
+            tile.textContent = ch;
+            if (ch) tile.classList.add("filled");
+            if (isCur && c === cursorCol) tile.classList.add("active-cursor");
+            if (evals) tile.classList.add(evals[c]);
+
+            if (isCur) {
+              tile.addEventListener("click", () => {
+                cursorCol = c;
+                renderBoard();
+              });
+            }
+            rowEl.appendChild(tile);
+          }
+          boardEl.appendChild(rowEl);
+        }
+      }
+
+      function renderKeyboard() {
+        kbEl.innerHTML = "";
+        KB_ROWS.forEach(row => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "kb-row";
+          row.forEach(k => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "key";
+            if (k === "ENTER") {
+              btn.textContent = "↑";
+              btn.title = "Enviar paraula";
+              btn.setAttribute("aria-label", "Enviar paraula");
+              btn.classList.add("send-key");
+            } else if (k === "DEL") {
+              btn.textContent = "⌫";
+              btn.classList.add("del");
+            } else {
+              btn.textContent = k.toLowerCase();
+              if (keyStates[k]) btn.classList.add(keyStates[k]);
+            }
+            btn.addEventListener("click", () => handleKey(k));
+            rowEl.appendChild(btn);
+          });
+          kbEl.appendChild(rowEl);
+        });
+      }
+
+      function handleKey(k) {
+        if (gameOver) return;
+
+        if (k === "DEL" || k === "BACKSPACE") {
+          if (draftSlots[cursorCol]) {
+            draftSlots[cursorCol] = null;
+            renderBoard();
+            return;
+          }
+          for (let c = cursorCol - 1; c >= 0; c--) {
+            if (draftSlots[c]) {
+              draftSlots[c] = null;
+              cursorCol = c;
+              renderBoard();
+              return;
+            }
+          }
+          for (let c = 4; c >= 0; c--) {
+            if (draftSlots[c]) {
+              draftSlots[c] = null;
+              cursorCol = c;
+              renderBoard();
+              return;
+            }
+          }
+          return;
+        }
+
+        if (k === "ENTER") {
+          submitGuess();
+          return;
+        }
+
+        if (/^[A-ZÇ]$/.test(k)) {
+          draftSlots[cursorCol] = k;
+
+          let next = -1;
+          for (let c = cursorCol + 1; c < 5; c++) {
+            if (!draftSlots[c]) { next = c; break; }
+          }
+          if (next === -1) {
+            for (let c = 0; c < 5; c++) {
+              if (!draftSlots[c]) { next = c; break; }
+            }
+          }
+          cursorCol = next !== -1 ? next : Math.min(4, cursorCol + 1);
+          renderBoard();
+        }
+      }
+
+      function shakeCurrentRow() {
+        const rows = boardEl.querySelectorAll(".row");
+        const row = rows[guesses.length];
+        if (!row) return;
+        row.querySelectorAll(".tile").forEach(t => {
+          t.classList.remove("shake");
+          void t.offsetWidth;
+          t.classList.add("shake");
+        });
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        canvas.classList.add("active");
+
+        const colors = ["#c6df9b", "#f2d98c", "#4c86d8", "#e87a64", "#9b72cf", "#59b59c"];
+        const pieces = Array.from({ length: 110 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.6,
+          w: 6 + Math.random() * 8,
+          h: 4 + Math.random() * 6,
+          vy: 2.2 + Math.random() * 3.8,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        const start = performance.now();
+        function frame(now) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (now - start < 2800) {
+            requestAnimationFrame(frame);
+          } else {
+            canvas.classList.remove("active");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function submitGuess() {
+        if (gameOver) return;
+        const word = getCurrentWord();
+        if (word.length !== 5) {
+          shakeCurrentRow();
+          showToast("Escriu una paraula de 5 lletres");
+          return;
+        }
+        const norm = normalizeWord(word);
+        if (!/^[A-ZÇ]{5}$/.test(norm) || !dictSet.has(norm)) {
+          shakeCurrentRow();
+          showToast("Només s'accepten paraules de 5 lletres del llistat base");
+          return;
+        }
+
+        const evals = evaluateGuess(norm, secret);
+        guesses.push({ word: norm, evals });
+
+        for (let i = 0; i < 5; i++) {
+          const ch = norm[i];
+          const st = evals[i];
+          const prev = keyStates[ch];
+          if (st === "correct" || (st === "present" && prev !== "correct") || (!prev && st === "absent")) {
+            keyStates[ch] = st;
+          }
+        }
+
+        draftSlots = [null, null, null, null, null];
+        cursorCol = 0;
+
+        renderBoard();
+        renderKeyboard();
+
+        if (norm === secret) {
+          gameOver = true;
+          if (!hits.includes(secret)) {
+            hits.push(secret);
+            saveJSON(KEYS.HITS, hits);
+          }
+          retryQueue = retryQueue.filter(w => w !== secret);
+          saveJSON(KEYS.RETRY, retryQueue);
+          updateCounters();
+
+          const defText = defs[secret] || BASE_DEFS[secret] ||
+            "Paraula catalana de 5 lletres registrada al llistat base. Pots consultar la definició detallada al DIEC o a l'Optimot.";
+
+          document.getElementById("winWord").textContent = secret;
+          document.getElementById("winDef").textContent = defText;
+          document.getElementById("winMeta").textContent = `Encertada en ${guesses.length} / 6 intents.`;
+          const q = encodeURIComponent(secret.toLowerCase());
+          document.getElementById("linkDiec").href = `https://dlc.iec.cat/Results?DecEntradaText=${q}`;
+          document.getElementById("linkOptimot").href = `https://aplicacions.llengua.gencat.cat/llc/AppJava/index.html?action=Principal&method=cerca&input=${q}`;
+          openModal("modalWin");
+          launchConfetti();
+          return;
+        }
+
+        if (guesses.length >= 6) {
+          gameOver = true;
+          if (!retryQueue.includes(secret)) {
+            retryQueue.push(secret);
+            saveJSON(KEYS.RETRY, retryQueue);
+          }
+          updateCounters();
+          openModal("modalLose");
+        }
+      }
+
+      function newGame() {
+        secret = pickRandomWord();
+        guesses = [];
+        draftSlots = [null, null, null, null, null];
+        cursorCol = 0;
+        gameOver = false;
+        keyStates = {};
+        updateCounters();
+        renderBoard();
+        renderKeyboard();
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add("open");
+        if (id === "modalRank") {
+          const inp = document.getElementById("playerName");
+          setTimeout(() => { inp.focus(); }, 60);
+        }
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function renderRank() {
+        const g = profile.group || "FAMILIA";
+        document.getElementById("rankTitle").textContent = `Grup ${g}`;
+        document.getElementById("playerName").value = profile.name || "Jugador";
+        document.getElementById("groupCode").value = g;
+
+        const members = Object.entries(rankData[g] || {})
+          .map(([id, data]) => ({ id, ...data }))
+          .sort((a, b) => b.score - a.score);
+
+        const ul = document.getElementById("rankList");
+        ul.innerHTML = "";
+        if (members.length === 0) {
+          ul.innerHTML = `<li class="rank-item">Encara no hi ha puntuacions en aquest grup.</li>`;
+          return;
+        }
+        members.forEach((m, idx) => {
+          const li = document.createElement("li");
+          li.className = "rank-item" + (m.id === profile.id ? " me" : "");
+          li.innerHTML = `<span>${idx + 1}. ${escapeHtml(m.name)}</span><span class="pill">${m.score} encerts</span>`;
+          ul.appendChild(li);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      retryBtn.addEventListener("click", () => showToast(`Paraules a la cua de repesca: ${retryQueue.length}`));
+      document.getElementById("btnHelp").addEventListener("click", () => openModal("modalHelp"));
+
+      function openGroupRank() {
+        renderRank();
+        openModal("modalRank");
+      }
+      document.getElementById("btnRank").addEventListener("click", openGroupRank);
+      groupPill.addEventListener("click", openGroupRank);
+
+      document.getElementById("btnList").addEventListener("click", () => {
+        document.getElementById("dictInfo").textContent = `Base activa: ${dict.length} paraules úniques de 5 lletres.`;
+        openModal("modalList");
+      });
+      document.getElementById("btnNew").addEventListener("click", () => {
+        newGame();
+        showToast("Nova paraula aleatòria!");
+      });
+      document.getElementById("btnNextWord").addEventListener("click", () => {
+        closeModal("modalWin");
+        newGame();
+      });
+      document.getElementById("btnRetryNext").addEventListener("click", () => {
+        closeModal("modalLose");
+        newGame();
+      });
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(bg => {
+        bg.addEventListener("click", e => {
+          if (e.target === bg) bg.classList.remove("open");
+        });
+      });
+
+      document.getElementById("btnSaveName").addEventListener("click", () => {
+        const val = document.getElementById("playerName").value.trim();
+        if (!val) {
+          showToast("Escriu un nom d'usuari vàlid");
+          return;
+        }
+        profile.name = val.slice(0, 24);
+        saveJSON(KEYS.PROFILE, profile);
+        updateCounters();
+        renderRank();
+        showToast("Nom d'usuari desat al rànquing");
+      });
+
+      document.getElementById("btnSaveGroup").addEventListener("click", () => {
+        const val = document.getElementById("groupCode").value.trim().toUpperCase();
+        profile.group = val || "FAMILIA";
+        saveJSON(KEYS.PROFILE, profile);
+        updateCounters();
+        renderRank();
+        showToast(`Grup canviat a ${profile.group}`);
+      });
+
+      document.getElementById("btnExportRank").addEventListener("click", async () => {
+        const g = profile.group || "FAMILIA";
+        const payload = JSON.stringify({ group: g, data: rankData[g] || {} });
+        try {
+          await navigator.clipboard.writeText(payload);
+          showToast("Codi del grup copiat!");
+        } catch {
+          document.getElementById("importArea").value = payload;
+          showToast("Codi posat a la caixa de text");
+        }
+      });
+
+      document.getElementById("btnImportRank").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("importArea").value.trim());
+          if (!parsed || !parsed.group || !parsed.data) throw new Error();
+          const g = parsed.group.toUpperCase();
+          if (!rankData[g]) rankData[g] = {};
+          Object.entries(parsed.data).forEach(([id, entry]) => {
+            if (!rankData[g][id] || (entry.updated || 0) > (rankData[g][id].updated || 0)) {
+              rankData[g][id] = entry;
+            }
+          });
+          profile.group = g;
+          saveJSON(KEYS.PROFILE, profile);
+          saveJSON(KEYS.RANK, rankData);
+          renderRank();
+          showToast("Rànquing fusionat!");
+        } catch {
+          showToast("Codi JSON no vàlid");
+        }
+      });
+
+      document.getElementById("fileDict").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const lines = String(reader.result || "").split(/\r?\n/);
+          const set = new Set();
+          const nextDefs = { ...BASE_DEFS, ...defs };
+          lines.forEach(line => {
+            const parts = line.trim().split(/\s*[|\t;]\s*|\s+-\s+/);
+            const w = normalizeWord(parts[0] || "");
+            if (/^[A-ZÇ]{5}$/.test(w)) {
+              set.add(w);
+              if (parts[1]) nextDefs[w] = parts.slice(1).join(" ").trim();
+            }
+          });
+          if (set.size === 0) {
+            showToast("No s'ha trobat cap paraula de 5 lletres");
+            return;
+          }
+          dict = Array.from(set);
+          dictSet = set;
+          defs = nextDefs;
+          saveJSON(KEYS.DICT, dict);
+          saveJSON(KEYS.DEFS, defs);
+          document.getElementById("dictInfo").textContent = `Base activa: ${dict.length} paraules úniques de 5 lletres.`;
+          newGame();
+          showToast(`Carregades ${dict.length} paraules de 5 lletres`);
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnResetDict").addEventListener("click", () => {
+        localStorage.removeItem(KEYS.DICT);
+        localStorage.removeItem(KEYS.DEFS);
+        dict = Array.from(new Set(BASE_WORDS));
+        dictSet = new Set(dict);
+        defs = {};
+        document.getElementById("dictInfo").textContent = `Base activa: ${dict.length} paraules úniques de 5 lletres.`;
+        newGame();
+        showToast("Llistat base restaurat");
+      });
+
+      document.getElementById("btnResetProgress").addEventListener("click", () => {
+        hits = [];
+        retryQueue = [];
+        saveJSON(KEYS.HITS, hits);
+        saveJSON(KEYS.RETRY, retryQueue);
+        newGame();
+        showToast("Progrés reiniciat");
+      });
+
+      window.addEventListener("keydown", e => {
+        const active = document.activeElement;
+        if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+        const k = e.key.toUpperCase();
+        if (k === "ENTER" || k === "BACKSPACE" || /^[A-ZÇ]$/.test(k)) {
+          handleKey(k);
+        }
+      });
+
+      if (!localStorage.getItem(KEYS.DICT)) {
+        fetch("./paraules_5.txt", { cache: "no-store" })
+          .then(r => (r.ok ? r.text() : null))
+          .then(txt => {
+            if (!txt) return;
+            const set = new Set();
+            txt.split(/\r?\n/).forEach(line => {
+              const w = normalizeWord(line.split(/[\s,;:|\t/]+/)[0] || "");
+              if (/^[A-ZÇ]{5}$/.test(w)) set.add(w);
+            });
+            if (set.size > 0) {
+              dict = Array.from(set);
+              dictSet = set;
+              saveJSON(KEYS.DICT, dict);
+              newGame();
+            }
+          })
+          .catch(() => {});
+      }
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>
